@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andrew's Coin Dash</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 0%, #1e2a4a, #0a0e1a 70%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e8ecf5;
+    gap: 14px;
+    padding: 16px;
+  }
+  h1 { font-size: 1.6rem; letter-spacing: 0.5px; }
+  h1 span { color: #ffd34d; }
+  #hud {
+    display: flex; gap: 28px;
+    font-size: 1.05rem; font-weight: 600;
+  }
+  #hud .val { color: #ffd34d; }
+  #lives .val { color: #ff6b6b; }
+  .wrap { position: relative; }
+  canvas {
+    background: linear-gradient(#0d1428, #141d38);
+    border: 2px solid #2b3a63;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    display: block;
+  }
+  #overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px;
+    background: rgba(8, 12, 24, 0.82);
+    border-radius: 12px;
+    text-align: center;
+    padding: 20px;
+  }
+  #overlay.hidden { display: none; }
+  #overlay h2 { font-size: 1.8rem; }
+  #overlay p { color: #aab4cc; max-width: 360px; line-height: 1.5; }
+  button {
+    background: #ffd34d; color: #1a1d2b;
+    border: none; border-radius: 999px;
+    padding: 12px 28px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: transform .08s, background .2s;
+  }
+  button:hover { background: #ffdf7a; }
+  button:active { transform: scale(0.96); }
+  .hint { font-size: 0.85rem; color: #7d87a3; }
+</style>
+</head>
+<body>
+  <h1>🪙 <span>Andrew's</span> Coin Dash</h1>
+  <div id="hud">
+    <div>Score: <span class="val" id="score">0</span></div>
+    <div id="lives">Lives: <span class="val" id="livesVal">3</span></div>
+    <div>Best: <span class="val" id="best">0</span></div>
+  </div>
+  <div class="wrap">
+    <canvas id="game" width="480" height="560"></canvas>
+    <div id="overlay">
+      <h2>Catch the coins!</h2>
+      <p>Move <b>Andrew</b> with the <b>← →</b> arrow keys (or <b>A / D</b>, or your mouse). Grab gold coins, dodge the bombs 💣.</p>
+      <button id="startBtn">Start Game</button>
+      <div class="hint">Miss a coin and nothing happens — but a bomb costs a life.</div>
+    </div>
+  </div>
+  <div class="hint">Arrow keys / A·D / mouse to move &nbsp;·&nbsp; catch coins, avoid bombs</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const scoreEl = document.getElementById('score');
+  const livesEl = document.getElementById('livesVal');
+  const bestEl  = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('startBtn');
+
+  const NAME = 'Andrew';
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+  let best = Number(store.get('andrewCoinDashBest') || 0);
+  bestEl.textContent = best;
+
+  // Player
+  const player = { w: 58, h: 56, x: W/2 - 29, y: H - 72, speed: 7 };
+  let left = false, right = false;
+
+  // Falling objects
+  let items = [];       // {x, y, r, vy, type: 'coin'|'bomb', rot}
+  let score = 0, lives = 3;
+  let spawnTimer = 0, spawnEvery = 48;
+  let running = false, frame = 0;
+
+  function reset() {
+    items = [];
+    score = 0; lives = 3;
+    spawnTimer = 0; spawnEvery = 48; frame = 0;
+    player.x = W/2 - player.w/2;
+    scoreEl.textContent = score;
+    livesEl.textContent = lives;
+  }
+
+  function spawn() {
+    const r = 16;
+    const x = r + Math.random() * (W - 2*r);
+    const isBomb = Math.random() < 0.26;
+    items.push({
+      x, y: -r, r,
+      vy: 2.4 + Math.random() * 1.8 + frame * 0.0016,
+      type: isBomb ? 'bomb' : 'coin',
+      rot: 0
+    });
+  }
+
+  function drawPlayer() {
+    const { x, y, w, h } = player;
+    // body
+    ctx.fillStyle = '#4da3ff';
+    roundRect(x + 10, y + 18, w - 20, h - 18, 8);
+    ctx.fill();
+    // head
+    ctx.fillStyle = '#ffd9a8';
+    ctx.beginPath();
+    ctx.arc(x + w/2, y + 14, 13, 0, Math.PI*2);
+    ctx.fill();
+    // hair
+    ctx.fillStyle = '#5a3b22';
+    ctx.beginPath();
+    ctx.arc(x + w/2, y + 10, 13, Math.PI, 0);
+    ctx.fill();
+    // smile
+    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x + w/2, y + 16, 5, 0.15*Math.PI, 0.85*Math.PI);
+    ctx.stroke();
+    // arms (little basket catcher)
+    ctx.fillStyle = '#ffd34d';
+    roundRect(x, y + 20, w, 8, 4);
+    ctx.fill();
+    // name tag
+    ctx.fillStyle = '#e8ecf5';
+    ctx.font = 'bold 12px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(NAME, x + w/2, y + h + 2);
+  }
+
+  function drawItem(it) {
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    if (it.type === 'coin') {
+      ctx.rotate(Math.sin(it.rot) * 0.3);
+      ctx.fillStyle = '#ffd34d';
+      ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#e6a700';
+      ctx.beginPath(); ctx.arc(0, 0, it.r*0.6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff3cc';
+      ctx.font = 'bold 14px Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('$', 0, 1);
+    } else {
+      ctx.fillStyle = '#2b2b2b';
+      ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#888'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -it.r); ctx.lineTo(4, -it.r-7); ctx.stroke();
+      ctx.fillStyle = '#ff8c42';
+      ctx.beginPath(); ctx.arc(5, -it.r-8, 3, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+
+  function hit(it) {
+    // circle vs player rect (catch zone around the basket)
+    const cx = Math.max(player.x, Math.min(it.x, player.x + player.w));
+    const cy = Math.max(player.y + 16, Math.min(it.y, player.y + player.h));
+    const dx = it.x - cx, dy = it.y - cy;
+    return dx*dx + dy*dy <= it.r*it.r;
+  }
+
+  function gameOver() {
+    running = false;
+    if (score > best) {
+      best = score;
+      store.set('andrewCoinDashBest', String(best));
+      bestEl.textContent = best;
+    }
+    overlay.querySelector('h2').textContent = 'Game Over!';
+    overlay.querySelector('p').innerHTML =
+      `<b>${NAME}</b> collected <b>${score}</b> coins.` +
+      (score >= best && score > 0 ? ' 🏆 New best!' : '');
+    startBtn.textContent = 'Play Again';
+    overlay.classList.remove('hidden');
+  }
+
+  function update() {
+    frame++;
+    // move player
+    if (left)  player.x -= player.speed;
+    if (right) player.x += player.speed;
+    player.x = Math.max(0, Math.min(W - player.w, player.x));
+
+    // spawn
+    if (++spawnTimer >= spawnEvery) {
+      spawnTimer = 0;
+      spawn();
+      if (spawnEvery > 22) spawnEvery -= 0.4;
+    }
+
+    // move items
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.y += it.vy;
+      it.rot += 0.08;
+      if (hit(it)) {
+        if (it.type === 'coin') {
+          score++;
+          scoreEl.textContent = score;
+        } else {
+          lives--;
+          livesEl.textContent = lives;
+          flash();
+          if (lives <= 0) { items.splice(i, 1); gameOver(); return; }
+        }
+        items.splice(i, 1);
+        continue;
+      }
+      if (it.y - it.r > H) items.splice(i, 1);
+    }
+  }
+
+  let flashT = 0;
+  function flash() { flashT = 12; }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    // ground line
+    ctx.strokeStyle = '#2b3a63'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, H - 14); ctx.lineTo(W, H - 14); ctx.stroke();
+    items.forEach(drawItem);
+    drawPlayer();
+    if (flashT > 0) {
+      ctx.fillStyle = `rgba(255,80,80,${flashT/30})`;
+      ctx.fillRect(0, 0, W, H);
+      flashT--;
+    }
+  }
+
+  function loop() {
+    if (!running) return;
+    update();
+    if (!running) { render(); return; }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function start() {
+    reset();
+    overlay.classList.add('hidden');
+    running = true;
+    requestAnimationFrame(loop);
+  }
+
+  // Controls
+  startBtn.addEventListener('click', start);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') right = true;
+    if ((e.key === ' ' || e.key === 'Enter') && !running) start();
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') right = false;
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    if (!running) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    player.x = Math.max(0, Math.min(W - player.w, mx - player.w/2));
+  });
+  // Touch support
+  canvas.addEventListener('touchmove', (e) => {
+    if (!running) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.touches[0].clientX - rect.left) * (W / rect.width);
+    player.x = Math.max(0, Math.min(W - player.w, mx - player.w/2));
+  }, { passive: false });
+
+  // initial paint
+  render();
+})();
+</script>
+</body>
+</html>
