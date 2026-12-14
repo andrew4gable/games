@@ -73,7 +73,7 @@
       <div class="hint">Miss a coin and nothing happens — but a bomb costs a life.</div>
     </div>
   </div>
-  <div class="hint">Arrow keys / A·D / mouse to move &nbsp;·&nbsp; catch coins, avoid bombs</div>
+  <div class="hint">Arrow keys / A·D / mouse to move &nbsp;·&nbsp; catch coins, avoid bombs &nbsp;·&nbsp; <b>P</b> to pause</div>
 
 <script>
 (() => {
@@ -103,12 +103,13 @@
   let items = [];       // {x, y, r, vy, type: 'coin'|'bomb', rot}
   let score = 0, lives = 3;
   let spawnTimer = 0, spawnEvery = 48;
-  let running = false, frame = 0;
+  let running = false, paused = false, frame = 0;
 
   function reset() {
     items = [];
     score = 0; lives = 3;
     spawnTimer = 0; spawnEvery = 48; frame = 0;
+    paused = false;
     player.x = W/2 - player.w/2;
     scoreEl.textContent = score;
     livesEl.textContent = lives;
@@ -266,14 +267,32 @@
       ctx.fillRect(0, 0, W, H);
       flashT--;
     }
+    if (paused) {
+      ctx.fillStyle = 'rgba(8,12,24,0.7)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffd34d';
+      ctx.font = 'bold 34px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Paused', W/2, H/2 - 6);
+      ctx.fillStyle = '#aab4cc';
+      ctx.font = '15px Segoe UI, sans-serif';
+      ctx.fillText('Press P to resume', W/2, H/2 + 24);
+    }
   }
 
   function loop() {
     if (!running) return;
-    update();
-    if (!running) { render(); return; }
+    if (!paused) {
+      update();
+      if (!running) { render(); return; }
+    }
     render();
     requestAnimationFrame(loop);
+  }
+
+  function togglePause() {
+    if (!running) return;
+    paused = !paused;
   }
 
   function start() {
@@ -289,6 +308,7 @@
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') left = true;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') right = true;
     if ((e.key === ' ' || e.key === 'Enter') && !running) start();
+    if (e.key === 'p' || e.key === 'P') togglePause();
   });
   document.addEventListener('keyup', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') left = false;
