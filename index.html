@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Andrew's Games</title>
-<meta name="description" content="Free games by Andrew: Katana Andrew, Bonk Yard and Andrew's Coin Dash. Play right in your browser.">
+<meta name="description" content="Free games by Andrew: Katana Andrew and Bonk Yard. Play right in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffcc33'/><text x='50' y='70' font-size='60' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%231a1040'>A</text></svg>">
 <style>
   :root {
@@ -84,12 +84,6 @@
   .bonk .ball { position: absolute; width: 50px; height: 50px; border-radius: 50%; right: 50px; top: 40px; background: radial-gradient(circle at 35% 35%, #fff, #8aa 70%); }
   .bonk .ground { position: absolute; bottom: 0; left: 0; right: 0; height: 30px; background: #0c2a22; }
 
-  /* Coin Dash art: coins */
-  .coin { --accent: #ffcc33; --art: linear-gradient(180deg, #1e4fb8, #39a0e0); }
-  .coin .c { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3b0, #ffcc33 45%, #c98a12); border: 4px solid #a86e0a; }
-  .coin .c::after { content: "$"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 26px "Arial Black", sans-serif; color: #a86e0a; }
-  .coin .c1 { left: 40px; top: 90px; } .coin .c2 { left: 120px; top: 60px; } .coin .c3 { left: 200px; top: 30px; }
-  .coin .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 28px; background: #2f8f3a; border-top: 6px solid #5bd16a; }
 
   footer { text-align: center; margin-top: 56px; color: var(--muted); font-size: .95rem; }
 </style>
@@ -115,15 +109,6 @@
       <div class="body">
         <h2>Bonk Yard</h2>
         <p>A floppy, smashy ragdoll physics sandbox. Knock the dummies silly!</p>
-        <span class="play">PLAY ▶</span>
-      </div>
-    </a>
-
-    <a class="card coin" href="/coin-dash/">
-      <div class="art" aria-hidden="true"><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="floor"></div></div>
-      <div class="body">
-        <h2>Andrew's Coin Dash</h2>
-        <p>Dash around and grab every coin you can.</p>
         <span class="play">PLAY ▶</span>
       </div>
     </a>
