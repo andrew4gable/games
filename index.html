@@ -2,118 +2,138 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Andrew's Games</title>
-<meta name="description" content="Free games by Andrew: Katana Andrew and Bonk Yard. Play right in your browser.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffcc33'/><text x='50' y='70' font-size='60' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%231a1040'>A</text></svg>">
-<style>
-  :root {
-    --bg: #120b2e;
-    --bg2: #1d1250;
-    --ink: #fff8e7;
-    --muted: #b9b0e0;
-    --gold: #ffcc33;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  body {
-    min-height: 100vh;
-    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-    color: var(--ink);
-    background:
-      radial-gradient(circle at 15% 10%, #3b1f8f 0, transparent 40%),
-      radial-gradient(circle at 85% 90%, #6a1b5c 0, transparent 40%),
-      var(--bg);
-    padding: 48px 20px 64px;
-  }
-  header { text-align: center; max-width: 720px; margin: 0 auto 48px; }
-  h1 {
-    font-family: "Arial Black", Impact, sans-serif;
-    font-size: clamp(2.6rem, 8vw, 4.8rem);
-    line-height: 1;
-    letter-spacing: -1px;
-    color: var(--gold);
-    text-shadow: 0 5px 0 #b8711a, 0 10px 24px rgba(0,0,0,.5);
-  }
-  header p { margin-top: 18px; font-size: 1.15rem; color: var(--muted); }
-  .grid {
-    max-width: 1080px; margin: 0 auto;
-    display: grid; gap: 26px;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  }
-  .card {
-    display: flex; flex-direction: column;
-    border-radius: 22px; overflow: hidden;
-    background: var(--bg2);
-    color: inherit; text-decoration: none;
-    box-shadow: 0 10px 30px rgba(0,0,0,.4);
-    border: 2px solid rgba(255,255,255,.08);
-    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-  }
-  .card:hover, .card:focus-visible {
-    transform: translateY(-6px) rotate(-.5deg);
-    box-shadow: 0 18px 40px rgba(0,0,0,.55);
-    border-color: var(--accent);
-    outline: none;
-  }
-  .art {
-    height: 180px; position: relative; overflow: hidden;
-    background: var(--art);
-  }
-  .body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .card h2 { font-family: "Arial Black", Impact, sans-serif; font-size: 1.55rem; }
-  .card p { color: var(--muted); line-height: 1.45; flex: 1; }
-  .play {
-    align-self: flex-start; margin-top: 6px;
-    padding: 10px 22px; border-radius: 999px;
-    background: var(--accent); color: #1a1040;
-    font-weight: 900; letter-spacing: .5px;
-  }
-
-  /* Katana art: moon, slash */
-  .katana { --accent: #ff4d6d; --art: linear-gradient(180deg, #2a0f3d, #7a1f3d); }
-  .katana .moon { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: #ffe9b0; top: 22px; right: 40px; box-shadow: 0 0 40px #ffcf70; }
-  .katana .blade { position: absolute; width: 260px; height: 8px; left: 30px; top: 100px; background: linear-gradient(90deg, #555 0 18%, #e8f0ff 18%); border-radius: 4px; transform: rotate(-28deg); box-shadow: 0 0 18px #9fd3ff; }
-  .katana .hills { position: absolute; bottom: 0; left: 0; right: 0; height: 50px; background: #1a0820; clip-path: polygon(0 60%, 20% 20%, 40% 70%, 62% 10%, 80% 60%, 100% 30%, 100% 100%, 0 100%); }
-
-  /* Bonk Yard art: tumbling boxes */
-  .bonk { --accent: #4dd4ff; --art: linear-gradient(180deg, #0f3b5c, #1a6b5c); }
-  .bonk .box { position: absolute; background: #e8a33d; border: 4px solid #9a5e17; border-radius: 6px; }
-  .bonk .b1 { width: 70px; height: 70px; left: 40px; bottom: 30px; transform: rotate(-8deg); }
-  .bonk .b2 { width: 54px; height: 54px; left: 120px; bottom: 30px; transform: rotate(12deg); background: #d9543d; border-color: #8a2a1a; }
-  .bonk .b3 { width: 46px; height: 46px; left: 88px; bottom: 100px; transform: rotate(30deg); }
-  .bonk .ball { position: absolute; width: 50px; height: 50px; border-radius: 50%; right: 50px; top: 40px; background: radial-gradient(circle at 35% 35%, #fff, #8aa 70%); }
-  .bonk .ground { position: absolute; bottom: 0; left: 0; right: 0; height: 30px; background: #0c2a22; }
-
-
-  footer { text-align: center; margin-top: 56px; color: var(--muted); font-size: .95rem; }
-</style>
+<meta name="description" content="Free browser games made by Andrew. Slice through 100 levels in Katana Andrew, or cause ragdoll chaos in Bonk Yard.">
+<meta name="theme-color" content="#0b1024">
+<meta property="og:title" content="Andrew's Games">
+<meta property="og:description" content="Free browser games made by Andrew. No download. Just press play.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://andrewsgames.com/">
+<meta property="og:image" content="https://andrewsgames.com/assets/world1.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ffc93c'/><path d='M22 80 50 16l28 64H62l-5-14H43l-5 14z' fill='%230b1024'/><path d='M8 70 94 38l-4 10z' fill='%23ff4b3e'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <header>
-    <h1>Andrew's Games</h1>
-    <p>Free games you can play right in your browser. Pick one and go!</p>
-  </header>
+<a class="skip" href="#games">Skip to the games</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.500h3z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4h10a5 5 0 0 1 5 5l1 7.500a3.200 3.200 0 0 1-5.700 2.400L15 16H9l-2.300 2.900A3.200 3.200 0 0 1 1 16.500L2 9a5 5 0 0 1 5-5zm0 3.500V9H5.500v2H7v1.500h2V11h1.500V9H9V7.500zM16 8a1.300 1.300 0 1 0 0 2.600A1.300 1.300 0 0 0 16 8zm2.500 2.500a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z"/></symbol>
+  <symbol id="i-hero" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v.5L3.500 6 5 9l2.200.2A5 5 0 0 0 16.900 8H17V7a5 5 0 0 0-5-5zM4 22c0-5 3.500-8 8-8s8 3 8 8z"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 24 24"><path d="M21.500 2.500 20 8.500 10.500 18l-1.400-1.400L17 8.700 15.300 7 7.400 14.900 6 13.500 15.500 4zM4.500 13l6.500 6.500-1.500 1.500-2-2L4.200 22.300 1.700 19.800 5 16.500l-2-2z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m1 20 7.500-13 4 6.800L15.500 9 23 20z"/><circle cx="18" cy="5" r="2.500"/></symbol>
+  <symbol id="i-l" viewBox="0 0 24 24"><path d="M15.500 3.500 7 12l8.500 8.500" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+  <symbol id="i-r" viewBox="0 0 24 24"><path d="M8.500 3.500 17 12l-8.500 8.500" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+  <symbol id="i-snd" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="wave" d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.200"/><path class="mute" d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2.400"/></symbol>
+</defs></svg>
 
-  <main class="grid">
-    <a class="card katana" href="/katana-andrew/">
-      <div class="art" aria-hidden="true"><div class="moon"></div><div class="blade"></div><div class="hills"></div></div>
-      <div class="body">
-        <h2>Katana Andrew</h2>
-        <p>Slice your way through 100 levels across 10 worlds with kung fu flips, a weapon shop and 9 characters to unlock.</p>
-        <span class="play">PLAY ▶</span>
-      </div>
-    </a>
+<nav class="rail" aria-label="Sections">
+  <a href="#top" class="on"><svg><use href="#i-home"/></svg><span>Home</span></a>
+  <a href="#games"><svg><use href="#i-play"/></svg><span>Games</span></a>
+  <a href="#heroes"><svg><use href="#i-hero"/></svg><span>Heroes</span></a>
+  <a href="#blades"><svg><use href="#i-sword"/></svg><span>Blades</span></a>
+  <a href="#worlds"><svg><use href="#i-map"/></svg><span>Worlds</span></a>
+</nav>
 
-    <a class="card bonk" href="/ragdoll-destruction/">
-      <div class="art" aria-hidden="true"><div class="ball"></div><div class="box b1"></div><div class="box b2"></div><div class="box b3"></div><div class="ground"></div></div>
-      <div class="body">
-        <h2>Bonk Yard</h2>
-        <p>A floppy, smashy ragdoll physics sandbox. Knock the dummies silly!</p>
-        <span class="play">PLAY ▶</span>
-      </div>
-    </a>
-  </main>
+<header class="top">
+  <a class="logo" href="#top" aria-label="Andrew's Games, back to top"><b>Andrew's</b><i>Games</i></a>
+  <div class="purse" id="purse" title="Slice things in the big picture to earn coins"><span class="coin"></span><output id="purseN">0</output></div>
+  <button class="snd" id="snd" aria-pressed="false" aria-label="Sound effects"><svg><use href="#i-snd"/></svg></button>
+  <a class="btn gold sm" href="#games">Play now</a>
+</header>
 
-  <footer>Made by Andrew</footer>
+<main id="top">
+  <section class="hero" id="hero" aria-label="Welcome">
+    <div class="sky" id="sky" aria-hidden="true"></div>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="fighter" id="fighter" aria-hidden="true"><img src="assets/chars-andrew.webp" alt="" width="640" height="720"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="pitch">
+      <h1 aria-label="Andrew's Games"><span class="l1" aria-hidden="true">Andrew's</span><span class="l2" aria-hidden="true">Games</span></h1>
+      <p>Free games I made, right in your browser. Nothing to download, nothing to pay.</p>
+      <div class="cta"><a class="btn gold big" href="#games">Pick a game</a></div>
+      <p class="hint"><span class="swipe" aria-hidden="true"></span><span id="hint">Swipe through the flying stuff to slice it</span></p>
+    </div>
+    <div class="dots" id="dots" role="group" aria-label="Change the scene"></div>
+  </section>
+
+  <div class="tape" aria-hidden="true"><div id="tape"></div></div>
+
+  <section class="games" id="games">
+    <h2 class="sign rv">Game floor</h2>
+    <div class="floor">
+
+      <article class="slot katana rv" style="--c1:#ff5a48;--c2:#a3122b;--edge:#5f0719;--lite:#ffc93c">
+        <div class="cabwrap"><div class="cab">
+          <div class="side" aria-hidden="true"></div>
+          <div class="front">
+            <div class="marq" aria-hidden="true"><span>Katana Andrew</span></div>
+            <div class="bezel"><video muted loop playsinline preload="none" poster="assets/world1.webp" data-src="assets/katana.mp4" aria-label="Katana Andrew gameplay"></video><div class="glass"></div></div>
+            <div class="deck" aria-hidden="true"><span class="stick"></span><span class="bt"></span><span class="bt b"></span><span class="bt c"></span></div>
+            <div class="base" aria-hidden="true"><span class="door"></span><img src="assets/weapons-katana.webp" alt=""></div>
+          </div>
+        </div></div>
+        <div class="info">
+          <h3>Katana Andrew</h3>
+          <p>One button, one sword, one hundred levels. Leap, flip and slice across ten worlds, dodge the red oni stones, then mash to unleash the Dragon Storm.</p>
+          <ul><li><b data-n="100">100</b>levels</li><li><b data-n="10">10</b>worlds</li><li><b data-n="9">9</b>heroes</li></ul>
+          <a class="btn gold big play" href="katana-andrew/">Play</a>
+          <small>Computer, tablet or phone. Tap or press Space.</small>
+        </div>
+      </article>
+
+      <article class="slot bonk rv" style="--c1:#45c4ff;--c2:#1456c4;--edge:#0a2a70;--lite:#ff5d8f">
+        <div class="cabwrap"><div class="cab">
+          <div class="side" aria-hidden="true"></div>
+          <div class="front">
+            <div class="marq" aria-hidden="true"><span>Bonk Yard</span></div>
+            <div class="bezel"><video muted loop playsinline preload="none" poster="assets/map-park.webp" data-src="assets/bonk.mp4" aria-label="Bonk Yard gameplay"></video><div class="glass"></div></div>
+            <div class="deck" aria-hidden="true"><span class="stick"></span><span class="bt"></span><span class="bt b"></span><span class="bt c"></span></div>
+            <div class="base" aria-hidden="true"><span class="door"></span><em>Bonk!</em></div>
+          </div>
+        </div></div>
+        <div class="info">
+          <h3>Bonk Yard</h3>
+          <p>A 3D playground full of floppy ragdoll dummies, and you brought a rocket launcher. Drop anvils, start tornadoes and knock everything flat.</p>
+          <ul><li><b data-n="14">14</b>gadgets</li><li><b data-n="5">5</b>maps</li><li><b data-n="30">30</b>dummies</li></ul>
+          <a class="btn gold big play" href="ragdoll-destruction/">Play</a>
+          <small>Best on a computer. Needs a keyboard and mouse.</small>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="heroes">
+    <div class="head rv"><h2 class="sign">Meet the heroes</h2><div class="arrows"><button data-go="-1" aria-label="Previous heroes"><svg><use href="#i-l"/></svg></button><button data-go="1" aria-label="More heroes"><svg><use href="#i-r"/></svg></button></div></div>
+    <p class="sub rv">Every Andrew you can unlock in Katana Andrew. Tap one to put him in the big picture.</p>
+    <div class="reel" id="reel" tabindex="0" aria-label="Heroes"></div>
+  </section>
+
+  <section id="blades" class="blades">
+    <h2 class="sign rv">The sword shop</h2>
+    <p class="sub rv">Ten weapons to save up for. The last one is made of stars.</p>
+    <div class="belt"><div id="belt"></div></div>
+  </section>
+
+  <section id="worlds">
+    <div class="head rv"><h2 class="sign">Places to go</h2>
+      <div class="tabs" role="tablist" aria-label="Choose a game"><button role="tab" aria-selected="true" data-set="k">Katana Andrew</button><button role="tab" aria-selected="false" data-set="b">Bonk Yard</button></div></div>
+    <div class="fan rv" id="fan"></div>
+  </section>
+
+  <section class="end">
+    <div class="rays" aria-hidden="true"></div>
+    <img class="el rv" src="assets/chars-ninja.webp" alt="" loading="lazy" width="640" height="720"><img class="er rv" src="assets/chars-samurai.webp" alt="" loading="lazy" width="640" height="720">
+    <h2 class="rv">Your turn</h2>
+    <div class="cta rv"><a class="btn gold big play" href="katana-andrew/">Play Katana Andrew</a><a class="btn blue big play" href="ragdoll-destruction/">Play Bonk Yard</a></div>
+  </section>
+</main>
+<footer><a class="logo" href="#top" aria-label="Back to top"><b>Andrew's</b><i>Games</i></a><p>Made by Andrew. Free to play.</p></footer>
+<div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="coin huge"></span></div>
+<script src="assets/site.js"></script>
 </body>
 </html>
