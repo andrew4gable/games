@@ -59,6 +59,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .maps button small{display:block;font-size:12px;font-weight:700;opacity:.9}
 .maps button.on{background:var(--sun);color:#13315c;border-color:#fff}
 .maps button.on b{color:#13315c}
+#record{margin:18px auto 0;font-weight:800;font-size:15px;line-height:1.5}
+#record[hidden]{display:none}
+#record b{display:block;font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.5px;color:var(--sun)}
 #status{margin-top:12px;font-weight:800;min-height:22px;color:var(--sky)}
 @media(max-width:1000px){.slot{width:50px;font-size:9px}}
 @media(max-width:700px){.slot{width:40px;font-size:0}.slot b{font-size:16px}#help{display:none}#score{font-size:30px}}
@@ -82,6 +85,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <h1 class="big">Bonk <span>Yard</span></h1>
     <p>A floppy, smashy physics sandbox. Knock the dummies silly!</p>
     <button id="play" disabled>Loading…</button>
+    <div id="record" hidden></div>
     <div id="maps" class="maps" aria-label="Choose a map"></div>
     <div class="row">
       <button id="respawnBtn">Respawn dummies</button>
@@ -89,6 +93,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <button id="qbtn" title="Change how detailed the graphics are">Graphics: Auto</button>
       <button id="soundBtn" title="Turn all sounds on or off">Sound: On</button>
       <button id="voiceBtn" title="Turn the dummies' talking on or off">Voices: On</button>
+      <button id="clearBtn" title="Erase your best score and all-time totals" hidden>Clear records</button>
     </div>
     <div id="status">Loading the 3D engine…</div>
     <div id="keys">
@@ -3902,7 +3907,7 @@ function setPlaying(on) {
   playing = on;
   $('overlay').classList.toggle('hide', on);
   document.body.style.cursor = on && cursorAim ? 'none' : '';
-  if (!on) { if (talk) talk.cancel(); for (const k in keys) keys[k] = false; mouseHeld = false; $('play').textContent = 'Keep playing'; if (grab.thing) dropGrab(); }
+  if (!on) { if (talk) talk.cancel(); for (const k in keys) keys[k] = false; mouseHeld = false; saveGame(); showRecord(); $('play').textContent = 'Keep playing'; if (grab.thing) dropGrab(); }
 }
 function startPlay() {
   audioOn();
@@ -4021,7 +4026,7 @@ function renderMapButtons() {
 }
 $('maps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  loadMap(+b.dataset.i); $('status').textContent = 'Map: ' + MAP.name + '. Click play to jump in!';
+  loadMap(+b.dataset.i); saveGame(); $('status').textContent = 'Map: ' + MAP.name + '. Click play to jump in!';
 });
 
 /* ---------- graphics quality: starts high, and quietly turns itself down if the game gets slow ---------- */
@@ -4052,6 +4057,48 @@ $('qbtn').addEventListener('click', () => {
   if (autoQ) { autoQ = false; applyQuality(0); }
   else if (quality < 3) applyQuality(quality + 1);
   else { autoQ = true; qCap = 3; applyQuality(2); }
+  saveGame();
+});
+
+/* ---------- saving: best score, all-time totals, last map and graphics stay in this browser ---------- */
+const SAVE_KEY = 'bonkyard-save';
+const STAT_KEYS = Object.keys(stats);
+let banked = { ...stats }, oldBest = 0, saveT = 0, clearT = 0;
+function readSave() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+  if (!s || typeof s !== 'object') s = {};
+  const num = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0, t = s.totals || {}, totals = {};
+  for (const k of STAT_KEYS) totals[k] = num(t[k]);
+  return { best: num(s.best), totals, map: s.map, gfx: [0, 1, 2, 3].includes(s.gfx) ? s.gfx : 'auto' };
+}
+// reads first and adds only what is new, so two open tabs never wipe each other's totals
+function saveGame() {
+  const s = readSave();
+  s.best = Math.max(s.best, Math.floor(score));
+  for (const k of STAT_KEYS) s.totals[k] += stats[k] - banked[k];
+  s.map = MAP.id; s.gfx = autoQ ? 'auto' : quality;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); banked = { ...stats }; } catch (e) {}
+}
+function showRecord() {
+  const s = readSave(), t = s.totals, f = n => n.toLocaleString(), any = s.best > 0 || STAT_KEYS.some(k => t[k]);
+  $('record').hidden = $('clearBtn').hidden = !any;
+  $('record').innerHTML = `<b>Best score: ${f(s.best)}</b>All time: ${f(t.flops)} flops · ${f(t.kos)} KOs · ${f(t.crates)} crates · ${f(t.blocks)} blocks · ${f(t.booms)} booms`;
+}
+function autoSave(dt) {
+  if (oldBest && score > oldBest) { oldBest = 0; showTip('New best score!', 3); }
+  if ((saveT += dt) > 3) { saveT = 0; saveGame(); }
+}
+addEventListener('pagehide', saveGame);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+$('clearBtn').addEventListener('click', () => {
+  const b = $('clearBtn');
+  if (!clearT) { b.textContent = 'Tap again to erase'; clearT = setTimeout(() => { clearT = 0; b.textContent = 'Clear records'; }, 4000); return; }
+  clearTimeout(clearT); clearT = 0; b.textContent = 'Clear records';
+  score = 0; oldBest = 0; for (const k of STAT_KEYS) stats[k] = 0;
+  banked = { ...stats };
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  saveGame(); showRecord(); updateHud(); $('status').textContent = 'Records cleared. Fresh start!';
 });
 
 /* ---------- main loop ---------- */
@@ -4282,7 +4329,7 @@ function loop() {
   requestAnimationFrame(loop);
   const raw = clock.getDelta(), dt = Math.min(0.05, raw);
   autoQuality(raw);
-  if (playing) { now += dt; step(dt); }
+  if (playing) { now += dt; step(dt); autoSave(dt); }
   render(dt);
 }
 
@@ -4290,13 +4337,18 @@ function loop() {
 function start(saved) {
   if (saved && typeof saved.score === 'number') score = saved.score;
   if (saved && saved.stats) Object.assign(stats, saved.stats);
+  banked = { ...stats };
+  const kept = readSave(), lastMap = (saved && saved.map) || kept.map;
+  oldBest = kept.best;
   soundLabels();
-  applyQuality(2);
-  const mi = saved && saved.map ? MAPS.findIndex(m => m.id === saved.map) : 0;
+  autoQ = kept.gfx === 'auto';
+  applyQuality(autoQ ? 2 : kept.gfx);
+  const mi = lastMap ? MAPS.findIndex(m => m.id === lastMap) : 0;
   loadMap(mi < 0 ? 0 : mi);
   for (const k in tools3d) tools3d[k].visible = k === 'glove';
   $('slot0').classList.add('on');
   updateHud();
+  showRecord();
   $('play').disabled = false; $('play').textContent = 'Click to play';
   $('status').textContent = 'No dummies were harmed. They are just very floppy.';
   window.claude?.hot?.snapshot?.(() => ({ score, stats, map: MAP.id }));
