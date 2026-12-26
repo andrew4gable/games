@@ -6,15 +6,15 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 
 /* real names and prices from the game's shop */
 const HEROES = [
-  ['andrew', 'Andrew', 0, 'The original kung fu kid', '#ff7a59', '#c22a3c', '#6e1020'],
-  ['ninja', 'Ninja Andrew', 4000, 'Hood, mask and red scarf', '#6f7fb8', '#39447a', '#1b2247'],
-  ['monk', 'Monk Andrew', 10000, 'Orange robe and prayer beads', '#ffd65c', '#e39412', '#7c4a00'],
-  ['samurai', 'Samurai Andrew', 24000, 'Red armor and a horned helmet', '#f7b2a0', '#c95a63', '#6b2030'],
-  ['robot', 'Robo Andrew', 48000, 'Metal body and laser visor', '#45d5e8', '#13739c', '#083c57'],
-  ['dragon', 'Dragon Andrew', 80000, 'Scales, horns and a tail', '#ffe07a', '#7fae35', '#365312'],
-  ['shadow', 'Shadow Andrew', 135000, 'Glowing eyes and a dark aura', '#cf9bff', '#6f3ac4', '#351668'],
-  ['golden', 'Golden Andrew', 200000, 'Solid gold, shining bright', '#ff8a6b', '#a3283f', '#560f20'],
-  ['galaxy', 'Galaxy Andrew', 1000000, 'Made of stars. Smashes oni stones!', '#ff8fdc', '#5b3fd6', '#25146e']];
+  ['andrew', 'Andrew', 0, 'The original kung fu kid. Q: Spin Dash', '#ff7a59', '#c22a3c', '#6e1020'],
+  ['ninja', 'Ninja Andrew', 4000, 'Hood, mask and red scarf. Q: Smoke Bomb', '#6f7fb8', '#39447a', '#1b2247'],
+  ['monk', 'Monk Andrew', 10000, 'Orange robe and prayer beads. Q: Cloud Float', '#ffd65c', '#e39412', '#7c4a00'],
+  ['samurai', 'Samurai Andrew', 24000, 'Red armor and a horned helmet. Q: Iai Slash', '#f7b2a0', '#c95a63', '#6b2030'],
+  ['robot', 'Robo Andrew', 48000, 'Metal body and laser visor. Q: Laser Visor', '#45d5e8', '#13739c', '#083c57'],
+  ['dragon', 'Dragon Andrew', 80000, 'Scales, horns and a tail. Q: Wing Flap', '#ffe07a', '#7fae35', '#365312'],
+  ['shadow', 'Shadow Andrew', 135000, 'Glowing eyes and a dark aura. Q: Shadow Step', '#cf9bff', '#6f3ac4', '#351668'],
+  ['golden', 'Golden Andrew', 200000, 'Solid gold, shining bright. Q: Gold Rush', '#ff8a6b', '#a3283f', '#560f20'],
+  ['galaxy', 'Galaxy Andrew', 1000000, 'Made of stars. Smashes oni stones. Q: Black Hole', '#ff8fdc', '#5b3fd6', '#25146e']];
 const BLADES = [['katana', 'Classic Katana', 0], ['bamboo', 'Bamboo Sword', 3000], ['staff', 'Bo Staff', 7500], ['gold', 'Golden Katana', 15000], ['fire', 'Fire Blade', 24000], ['ice', 'Frost Blade', 36000], ['shadow', 'Shadow Katana', 54000], ['thunder', 'Thunder Blade', 75000], ['dragon', 'Dragon Glaive', 105000], ['cosmic', 'Cosmic Dragon Katana', 150000]];
 const SETS = {
   k: ['Sunset Temple', 'Bamboo Forest', 'Snowy Peaks', 'Desert Canyon', 'Ocean Harbor', 'Moonlit Night', 'Volcano Island', 'Blossom Garden', 'Thunder Peaks', 'Galaxy Dojo'].map((n, i) => [n, `world${i + 1}`]),

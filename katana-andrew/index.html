@@ -62,6 +62,10 @@ button.alt:hover{background:rgba(28,11,26,.8)}
 button.link{margin-top:10px;min-height:44px;padding:0 14px;background:none;border:0;color:#ffd9b8;font:600 14px Rubik,sans-serif;text-decoration:underline;cursor:pointer}
 button.danger{border-color:#ff6a5a;color:#ffb0a6}
 button.danger:hover{background:#8e1b2b;color:#fff}
+#abBtn{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));pointer-events:auto;display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 16px 6px 6px;border-radius:999px;border:2px solid rgba(255,244,226,.7);color:var(--paper);font:800 16px Rubik,sans-serif;cursor:pointer;background:linear-gradient(90deg,rgba(28,11,26,.85) var(--cd,0%),rgba(28,11,26,.55) var(--cd,0%))}
+#abBtn.ready{border-color:var(--gold);box-shadow:0 0 16px rgba(255,201,74,.55)}
+#abBtn b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#5a3a56;font-size:15px}
+#abBtn.ready b{background:var(--gold);color:var(--ink)}
 .keys{display:inline-block;border:1.5px solid rgba(255,244,226,.6);border-radius:6px;padding:0 6px;font-size:13px}
 </style>
 </head>
@@ -75,10 +79,11 @@ button.danger:hover{background:#8e1b2b;color:#fff}
     <button id="home" aria-label="Go to home screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10" fill="currentColor"/></svg></button>
     <button id="mute" aria-label="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   </div>
+  <button id="abBtn" hidden aria-label="Use special ability (Q)"><b id="abTime">Q</b><span id="abName">Spin Dash</span></button>
   <div class="ov on" id="menu">
     <div class="card">
       <h1>Katana Andrew</h1>
-      <p class="tip">Press Space to leap. Every leap is a new kung fu move. Slice everything in your path, dodge the red oni stones, then mash to power up the final Dragon Storm.</p>
+      <p class="tip">Press Space to leap. Every leap is a new kung fu move. Slice everything in your path, dodge the red oni stones, then mash to power up the final Dragon Storm. Press Q for your character's special ability.</p>
       <div class="btns"><button class="go" id="play">Play</button><button class="alt" data-shop>Shop</button></div>
       <div class="small" id="menuInfo">Tap, click or press <span class="keys">Space</span></div>
       <div class="btns" style="margin-top:12px"><button class="alt danger" id="resetBtn">Reset progress</button></div>
@@ -295,6 +300,7 @@ function reset(quiet){
   A={x:0,y:GROUND,gy:GROUND,vx:0,vy:0,g:true,atk:0,dur:.62,mv:-1,inv:0,pose:null};
   streaks=[];ghosts=[];hitStop=0;
   parts=[];splats=[];debris=[];pops=[];trail=[];run={coins:0,sliced:0,combo:0,comboT:0};
+  abCD=0;abT=0;
   if(save.bonusNext)genBonus(save.bonusNext);else gen(save.level);
   cam.x=A.x-W*.32;cam.y=camBase();
   A.pose=pose();
@@ -347,6 +353,7 @@ const JUMP=['Space','ArrowUp','KeyW','Enter','NumpadEnter'];
 const shopKey=e=>$('shopOv').classList.contains('on')&&e.target&&e.target.closest&&e.target.closest('#shopOv button');
 addEventListener('keydown',e=>{
   if(e.code==='Escape'&&$('shopOv').classList.contains('on')){closeShop();return}
+  if(e.code==='KeyQ'){if(!e.repeat&&!document.querySelector('.ov.on')){e.preventDefault();useAbility()}return}
   if(!JUMP.includes(e.code)&&e.key!==' ')return;
   if(shopKey(e))return;
   e.preventDefault();e.stopPropagation();
@@ -381,8 +388,9 @@ function renderShop(){
   $('grid').innerHTML=S.items.map(w=>{
     const own=S.own.includes(w.id),eq=S.eq===w.id,can=save.coins>=w.price;
     const label=eq?(ch?'Playing':'Equipped'):own?(ch?'Play as':'Equip'):can?`Buy for ${fmt(w.price)}`:`Need ${fmt(w.price)}`;
+    const abl=ch&&ABIL[w.id]?`<small style="color:#7af0ff">Q: ${ABIL[w.id].n}. ${ABIL[w.id].d}</small>`:'';
     const note=ch?w.note:w.reach?`+${w.reach} reach`:w.price?'Practice weapon':'Andrew’s first sword';
-    return `<div class="item${eq?' eq':''}"><canvas data-w="${w.id}" class="${ch?'tall':''}" width="300" height="${ch?170:90}"></canvas><b>${w.name}</b><small>${note}</small><button class="buy${eq?'':own?' own':can?'':' no'}" data-id="${w.id}"${eq?' disabled':''}>${label}</button></div>`;
+    return `<div class="item${eq?' eq':''}"><canvas data-w="${w.id}" class="${ch?'tall':''}" width="300" height="${ch?170:90}"></canvas><b>${w.name}</b><small>${note}</small>${abl}<button class="buy${eq?'':own?' own':can?'':' no'}" data-id="${w.id}"${eq?' disabled':''}>${label}</button></div>`;
   }).join('');
 }
 $('grid').addEventListener('click',e=>{
@@ -434,7 +442,7 @@ function hazMove(){for(const h of L.haz)if(h.amp)h.x=h.x0+Math.sin(time*h.sp+h.p
 
 function slice(o,oy){
   o.cut=1;run.combo++;run.comboT=1.3;run.sliced++;
-  const m=run.combo>=10?3:run.combo>=5?2:1,pts=T[o.k].pts*m*3;run.coins+=pts;
+  const m=run.combo>=10?3:run.combo>=5?2:1,pts=T[o.k].pts*m*3*(abOn('golden')?2:1);run.coins+=pts;
   const ca=Math.atan2(A.y-36-oy,A.x-o.x)+PI/2+rand(-.4,.4);
   const nx=-Math.sin(ca),ny=Math.cos(ca);
   addStreak(o.x,oy,ca,Math.max(o.w,o.h)*.75);kick.x+=Math.cos(ca)*2.5;kick.y+=Math.sin(ca)*2.5;
@@ -447,6 +455,73 @@ function slice(o,oy){
 }
 // Galaxy Andrew is immune: oni stones burst into stars when he touches them
 function smashStone(h,hy){const x=h.x+h.w/2,y=hy+h.h/2;burst(x,y,'#ff6ad5',14,300);burst(x,y,'#9b8cff',10,260);burst(x,y,'#ffffff',8,220);run.coins+=15;pop(x,y-40,'Immune! +15','#c9b8ff',24);sfx.slice(run.combo);shake=4}
+/* ---------- character abilities (press Q) ---------- */
+const ABIL={
+  andrew:{n:'Spin Dash',cd:8,t:.4,d:'Dashes forward, slicing everything'},
+  ninja:{n:'Smoke Bomb',cd:12,t:2,d:'Vanishes so oni stones miss him for 2s'},
+  monk:{n:'Cloud Float',cd:10,t:2.5,d:'Floats gently for 2.5s'},
+  samurai:{n:'Iai Slash',cd:10,t:.3,d:'One quick draw slices everything just ahead'},
+  robot:{n:'Laser Visor',cd:12,t:1,d:'Fires a laser that zaps things in a line'},
+  dragon:{n:'Wing Flap',cd:9,t:.5,d:'Huge flap jump with a burst of fire'},
+  shadow:{n:'Shadow Step',cd:10,t:.5,d:'Teleports forward through the air'},
+  golden:{n:'Gold Rush',cd:15,t:5,d:'Double coins from slicing for 5s'},
+  galaxy:{n:'Black Hole',cd:14,t:1.5,d:'Pulls nearby things in and shreds them'}
+};
+let abCD=0,abT=0;
+const abil=()=>ABIL[save.char]||ABIL.andrew;
+const abOn=id=>abT>0&&save.char===id;
+function zapStone(i,col){const h=L.haz[i],hy=hazY(h);L.haz.splice(i,1);const x=h.x+h.w/2,y=hy+h.h/2;burst(x,y,col,14,300);burst(x,y,'#ffffff',8,220);pop(x,y-40,'Smash!',col,22);shake=Math.max(shake,4)}
+function sliceIn(x0,x1,y0,y1){let n=0;for(const o of L.objs){if(o.cut)continue;const oy=objY(o);if(o.x>x0&&o.x<x1&&oy>y0&&oy<y1){slice(o,oy);n++}}return n}
+function useAbility(){
+  if(st!=='play'||!A||abCD>0||A.x>=L.finX)return;
+  const id=ABIL[save.char]?save.char:'andrew',ab=ABIL[id];abCD=ab.cd;abT=ab.t;
+  const cy=A.y-36;
+  if(id==='andrew'){A.vx=Math.max(A.vx,700);A.vy=Math.min(A.vy,-120);A.g=false;A.atk=A.dur;A.inv=Math.max(A.inv,.4);burst(A.x,cy,'#fff4e2',14,260)}
+  else if(id==='ninja'){burst(A.x,cy,'#8a8496',26,200);burst(A.x,cy,'#d9d4e2',14,140)}
+  else if(id==='monk'){A.vy=Math.min(A.vy,-160);A.g=false;burst(A.x,A.y,'#fff4e2',16,160)}
+  else if(id==='samurai'){A.atk=A.dur;sliceIn(A.x-40,A.x+320,cy-170,cy+130);addStreak(A.x+140,cy,0,170);shake=Math.max(shake,6)}
+  else if(id==='dragon'){A.vy=-640;A.vx=Math.max(A.vx,380);A.g=false;A.atk=A.dur;sliceIn(A.x-150,A.x+150,cy-150,cy+150);burst(A.x,cy,'#ff8a1a',22,320);burst(A.x,cy,'#ffd84a',12,240)}
+  else if(id==='shadow'){
+    burst(A.x,cy,'#9b4dff',18,220);const x0=A.x;A.x+=230;A.y=Math.min(A.y,A.y-30);A.vy=Math.min(A.vy,-150);A.g=false;
+    for(const p of L.plats)if(A.x>p.x-6&&A.x<p.x+p.w+6&&A.y>p.y-2)A.y=p.y-2;
+    sliceIn(x0,A.x+30,A.y-36-110,A.y-36+110);A.inv=Math.max(A.inv,.5);trail=[];burst(A.x,A.y-36,'#e0b0ff',18,220);
+  }
+  else if(id==='golden'){burst(A.x,cy,'#ffd84a',24,280)}
+  pop(A.x,A.y-140,ab.n+'!',id==='shadow'||id==='galaxy'?'#e0b0ff':'#ffc94a',30);
+  tn(420,1300,.25,.14,'sawtooth');nz(.35,600,3600,.3,.9);abUI();
+}
+function abUpdate(dt){
+  if(st!=='play'&&st!=='launch'){return}
+  if(abCD>0)abCD=Math.max(0,abCD-dt);
+  if(abT<=0)return;abT-=dt;
+  const cy=A.y-36;
+  if(abOn('andrew')){A.vx=Math.max(A.vx,700);if(A.atk<.15)A.atk=.15}
+  if(abOn('monk')){if(A.vy>120)A.vy=120;if(Math.random()<.5)parts.push({x:A.x+rand(-24,24),y:A.y+rand(0,8),vx:rand(-30,30),vy:rand(10,40),life:.6,col:'#fff4e2',r:rand(3,6),g:0})}
+  if(abOn('robot')){
+    const y=A.y-62;sliceIn(A.x,A.x+520,y-34,y+34);
+    for(let i=L.haz.length-1;i>=0;i--){const h=L.haz[i],hy=hazY(h);if(h.x+h.w>A.x&&h.x<A.x+520&&hy<y+6&&hy+h.h>y-6)zapStone(i,'#3af0ff')}
+  }
+  if(abOn('golden')&&Math.random()<.6)parts.push({x:A.x+rand(-26,26),y:A.y-rand(0,80),vx:0,vy:-rand(40,100),life:.6,col:'#ffd84a',r:rand(2,4),g:0});
+  if(abOn('galaxy')){
+    for(const o of L.objs){if(o.cut)continue;const oy=objY(o),dx=A.x-o.x,dy=cy-oy,d=Math.hypot(dx,dy);
+      if(d<360){const s=Math.min(1,dt*5);o.x+=dx*s;o.y+=dy*s;if(d<60)slice(o,objY(o))}}
+    if(Math.random()<.8){const a=rand(0,TAU),r=rand(60,150);parts.push({x:A.x+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:-Math.cos(a)*r*2,vy:-Math.sin(a)*r*2,life:.45,col:Math.random()<.5?'#ff6ad5':'#9b8cff',r:rand(2,4),g:0})}
+  }
+}
+function abDraw(){
+  if(abT<=0)return;const cy=A.y-36;ctx.save();
+  if(abOn('robot')){const y=A.y-62;ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(A.x,0,A.x+520,0);g.addColorStop(0,'rgba(58,240,255,.9)');g.addColorStop(1,'rgba(58,240,255,0)');ctx.fillStyle=g;ctx.fillRect(A.x+8,y-7-Math.random()*2,512,14);ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(A.x+8,y-2,500,4)}
+  if(abOn('galaxy')){ctx.translate(A.x,cy);ctx.rotate(time*6);const g=ctx.createRadialGradient(0,0,4,0,0,120);g.addColorStop(0,'rgba(10,4,30,.7)');g.addColorStop(.35,'rgba(155,77,255,.35)');g.addColorStop(1,'rgba(255,106,213,0)');ctx.fillStyle=g;circ(0,0,120);ctx.fill();
+    ctx.strokeStyle='rgba(255,106,213,.6)';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,40+i*28,i*2,i*2+2.4);ctx.stroke()}}
+  if(abOn('golden')){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(A.x,cy,10,A.x,cy,90);g.addColorStop(0,'rgba(255,216,74,.35)');g.addColorStop(1,'rgba(255,216,74,0)');ctx.fillStyle=g;circ(A.x,cy,90);ctx.fill()}
+  ctx.restore();
+}
+let abK='';
+function abUI(){const b=$('abBtn');if(!b)return;const ab=abil(),show=st==='play',k=show+ab.n+Math.ceil(abCD*20);if(k===abK)return;abK=k;
+  b.hidden=!show;$('abName').textContent=ab.n;
+  b.style.setProperty('--cd',(abCD>0?abCD/ab.cd*100:0).toFixed(1)+'%');b.classList.toggle('ready',abCD<=0);
+  $('abTime').textContent=abCD>0?Math.ceil(abCD)+'s':'Q';}
+$('abBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();useAbility()});
 function bonk(h,hy){
   hitStop=.12;
   A.vx=-290;A.vy=-480;A.inv=.9;A.g=false;A.atk=0;run.combo=0;shake=12;
@@ -528,9 +603,10 @@ function update(dt){
   for(const g of ghosts)g.life-=real;ghosts=ghosts.filter(g=>g.life>0);
   if(A&&((st==='play'&&!A.g&&Math.hypot(A.vx,A.vy)>480)||st==='launch')){ghosts.push({x:A.x,y:A.y,life:.1});if(ghosts.length>5)ghosts.shift()}
   kick.x*=Math.exp(-real*12);kick.y*=Math.exp(-real*12);
+  abUpdate(dt);abUI();
   if(st!=='play'&&st!=='launch'&&A.atk>0)A.atk=Math.max(0,A.atk-dt);
   if(st==='play'||st==='launch'){
-    const G=st==='launch'?800:1700,px=A.x,py=A.y;
+    const G=(st==='launch'?800:1700)*(abOn('monk')?.3:1),px=A.x,py=A.y;
     A.vy+=G*dt;A.x+=A.vx*dt;A.y+=A.vy*dt;
     if(A.atk>0&&st==='play')A.atk-=dt;
     if(A.inv>0)A.inv-=dt;
@@ -551,7 +627,7 @@ function update(dt){
     const cx=A.x,cy=A.y-36,reach=(A.atk>0||st==='launch')?88+wep().reach:34;
     for(const o of L.objs){if(o.cut)continue;const oy=objY(o);if(Math.abs(o.x-cx)<160&&rectCircle(o.x-o.w/2,oy-o.h/2,o.w,o.h,cx,cy,reach))slice(o,oy)}
     hazMove();
-    if(st==='play')for(let i=0;i<L.haz.length;i++){const h=L.haz[i],hy=hazY(h);if(rectCircle(h.x,hy,h.w,h.h,cx,cy,22)){if(save.char==='galaxy'){L.haz.splice(i,1);smashStone(h,hy)}else if(A.inv<=0)bonk(h,hy);break}}
+    if(st==='play')for(let i=0;i<L.haz.length;i++){const h=L.haz[i],hy=hazY(h);if(rectCircle(h.x,hy,h.w,h.h,cx,cy,22)){if(save.char==='galaxy'){L.haz.splice(i,1);smashStone(h,hy)}else if(A.inv<=0&&!abOn('ninja'))bonk(h,hy);break}}
     if(st==='play'&&A.g&&A.x>=L.finX){st='charge';chargeT=L.chargeTime;charge=0;A.vx=0;pop(A.x,A.y-120,'Final strike!','#fff4e2',26)}
     if(A.y>camBase()+H+140&&st==='play')fail();
   }else if(st==='charge'){
@@ -1319,7 +1395,10 @@ function draw(){
   if(st!=='fail'){let gy=null;for(const p of L.plats)if(A.x>p.x&&A.x<p.x+p.w&&p.y>=A.y-2)gy=gy===null?p.y:Math.min(gy,p.y);
     if(gy!==null){const s=Math.max(.3,1-(gy-A.y)/300);softShadow(A.x-5,gy+1,26*s,7*s,.6*s)}}
   drawGhosts();
+  abDraw();
+  if(abOn('ninja'))ctx.globalAlpha=.35;
   litAndrew(A.pose,A.inv>0&&(time*20|0)%2===0);
+  ctx.globalAlpha=1;
   bladeLight();
   drawParts();
   drawStreaks();
