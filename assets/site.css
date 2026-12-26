@@ -169,6 +169,7 @@ footer{background:var(--deep);padding:32px clamp(20px,4.500vw,72px);display:flex
 .wipe.go .huge{animation:flip .7s .1s var(--out) forwards}
 @keyframes flip{from{scale:0;transform:translateY(200px) rotateY(0)}to{scale:1;transform:rotateY(1080deg)}}
 
+@media(min-width:1321px){.floor>.slot:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 17px);justify-self:center}}
 @media(max-width:1320px) and (min-width:761px){.floor{grid-template-columns:minmax(0,820px);justify-content:center}}
 @media(max-width:760px){
   .face{width:38px;height:38px;margin-right:4px}
@@ -182,6 +183,7 @@ footer{background:var(--deep);padding:32px clamp(20px,4.500vw,72px);display:flex
   .dots{top:auto;bottom:8px;right:50%;translate:50% 0}h1{font-size:clamp(40px,14vw,84px);margin-bottom:20px}.pitch p{margin-bottom:18px}.pitch .hint{margin-top:22px}
   section:not(.hero){padding-top:84px}
   .slot{grid-template-columns:1fr;padding:0 22px 28px}.cabwrap{margin-bottom:0}.cab{width:230px}.info{padding-top:18px}.floor{gap:120px}
+  .tabs button{padding:11px 10px;font-size:14px}
   .fan{flex-direction:column;height:640px}.fan button{background-size:cover;background-position:60% 35%}.fan b{writing-mode:initial;rotate:none;left:20px;bottom:calc(50% - 9px);font-size:16px}.fan span{left:20px;bottom:18px}.fan button::before{inset:0;background:linear-gradient(90deg,rgba(7,10,24,.8),transparent)}.fan button.on{flex-grow:4}
   .end img{opacity:.35!important;width:52vw}.end .btn{width:100%;max-width:340px}
 }

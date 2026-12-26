@@ -18,7 +18,8 @@ const HEROES = [
 const BLADES = [['katana', 'Classic Katana', 0], ['bamboo', 'Bamboo Sword', 3000], ['staff', 'Bo Staff', 7500], ['gold', 'Golden Katana', 15000], ['fire', 'Fire Blade', 24000], ['ice', 'Frost Blade', 36000], ['shadow', 'Shadow Katana', 54000], ['thunder', 'Thunder Blade', 75000], ['dragon', 'Dragon Glaive', 105000], ['cosmic', 'Cosmic Dragon Katana', 150000]];
 const SETS = {
   k: ['Sunset Temple', 'Bamboo Forest', 'Snowy Peaks', 'Desert Canyon', 'Ocean Harbor', 'Moonlit Night', 'Volcano Island', 'Blossom Garden', 'Thunder Peaks', 'Galaxy Dojo'].map((n, i) => [n, `world${i + 1}`]),
-  b: [['Bonk Yard', 'map-park'], ['Domino Town', 'map-domino'], ['Snowy Peak', 'map-snow'], ['Moon Base', 'map-moon'], ['Pirate Beach', 'map-beach']] };
+  b: [['Bonk Yard', 'map-park'], ['Domino Town', 'map-domino'], ['Snowy Peak', 'map-snow'], ['Moon Base', 'map-moon'], ['Pirate Beach', 'map-beach']],
+  r: [['Sunny Side', 'track-sunny'], ['Palm Bay', 'track-beach'], ['Canyon Run', 'track-canyon'], ['Frosty Pass', 'track-frost'], ['Neon City', 'track-neon'], ['Lava Loop', 'track-lava']] };
 
 /* ---- sound (off until asked for) ---- */
 let ac, sound = store.get('ag-sound') === '1';
@@ -41,7 +42,7 @@ $$('h1>span').forEach((l, k) => { l.innerHTML = [...l.textContent].map((c, i) =>
 $('#reel').innerHTML = HEROES.map(([id, n, p, t, a, b, d], i) => `<button class="hc" data-h="${i}" style="--a:${a};--b:${b};--d:${d}"><img src="assets/chars-${id}.webp" alt="" loading="lazy" width="640" height="720"><b>${n}</b><span>${t}</span><i><span class="coin" style="margin:0;min-height:0"></span>${p ? fmt(p) : 'Free'}</i></button>`).join('');
 const belt = BLADES.map(([id, n, p]) => `<div class="bl"><img src="assets/weapons-${id}.webp" alt="" width="640" height="190"><b>${n}</b><span>${p ? fmt(p) + ' coins' : 'Yours from the start'}</span></div>`).join('');
 $('#belt').innerHTML = belt + `<div aria-hidden="true" style="display:contents">${belt}</div>`;
-const words = ['Kung fu flips', 'Rocket launchers', 'Oni stones', 'Tornado makers', 'Dragon Storms', 'Falling anvils', 'Cosmic katanas', 'Bubble guns'].map(w => `<span>${w}</span>`).join('');
+const words = ['Kung fu flips', 'Rocket launchers', 'Oni stones', 'Tornado makers', 'Dragon Storms', 'Falling anvils', 'Cosmic katanas', 'Bubble guns', 'Hot dog cars', 'Huge drifts'].map(w => `<span>${w}</span>`).join('');
 $('#tape').innerHTML = words.repeat(4);
 
 /* ---- hero scenes ---- */
