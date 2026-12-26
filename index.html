@@ -3,335 +3,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Andrew's Coin Dash</title>
+<title>Andrew's Games</title>
+<meta name="description" content="Free games by Andrew: Katana Andrew, Bonk Yard and Andrew's Coin Dash. Play right in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffcc33'/><text x='50' y='70' font-size='60' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%231a1040'>A</text></svg>">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #120b2e;
+    --bg2: #1d1250;
+    --ink: #fff8e7;
+    --muted: #b9b0e0;
+    --gold: #ffcc33;
+  }
+  * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, #3b1f8f 0, transparent 40%),
+      radial-gradient(circle at 85% 90%, #6a1b5c 0, transparent 40%),
+      var(--bg);
+    padding: 48px 20px 64px;
+  }
+  header { text-align: center; max-width: 720px; margin: 0 auto 48px; }
+  h1 {
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: clamp(2.6rem, 8vw, 4.8rem);
+    line-height: 1;
+    letter-spacing: -1px;
+    color: var(--gold);
+    text-shadow: 0 5px 0 #b8711a, 0 10px 24px rgba(0,0,0,.5);
+  }
+  header p { margin-top: 18px; font-size: 1.15rem; color: var(--muted); }
+  .grid {
+    max-width: 1080px; margin: 0 auto;
+    display: grid; gap: 26px;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  }
+  .card {
     display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 0%, #1e2a4a, #0a0e1a 70%);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    color: #e8ecf5;
-    gap: 14px;
-    padding: 16px;
+    border-radius: 22px; overflow: hidden;
+    background: var(--bg2);
+    color: inherit; text-decoration: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    border: 2px solid rgba(255,255,255,.08);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
-  h1 { font-size: 1.6rem; letter-spacing: 0.5px; }
-  h1 span { color: #ffd34d; }
-  #hud {
-    display: flex; gap: 28px;
-    font-size: 1.05rem; font-weight: 600;
+  .card:hover, .card:focus-visible {
+    transform: translateY(-6px) rotate(-.5deg);
+    box-shadow: 0 18px 40px rgba(0,0,0,.55);
+    border-color: var(--accent);
+    outline: none;
   }
-  #hud .val { color: #ffd34d; }
-  #lives .val { color: #ff6b6b; }
-  .wrap { position: relative; }
-  canvas {
-    background: linear-gradient(#0d1428, #141d38);
-    border: 2px solid #2b3a63;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    display: block;
+  .art {
+    height: 180px; position: relative; overflow: hidden;
+    background: var(--art);
   }
-  #overlay {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 16px;
-    background: rgba(8, 12, 24, 0.82);
-    border-radius: 12px;
-    text-align: center;
-    padding: 20px;
+  .body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .card h2 { font-family: "Arial Black", Impact, sans-serif; font-size: 1.55rem; }
+  .card p { color: var(--muted); line-height: 1.45; flex: 1; }
+  .play {
+    align-self: flex-start; margin-top: 6px;
+    padding: 10px 22px; border-radius: 999px;
+    background: var(--accent); color: #1a1040;
+    font-weight: 900; letter-spacing: .5px;
   }
-  #overlay.hidden { display: none; }
-  #overlay h2 { font-size: 1.8rem; }
-  #overlay p { color: #aab4cc; max-width: 360px; line-height: 1.5; }
-  button {
-    background: #ffd34d; color: #1a1d2b;
-    border: none; border-radius: 999px;
-    padding: 12px 28px; font-size: 1rem; font-weight: 700;
-    cursor: pointer; transition: transform .08s, background .2s;
-  }
-  button:hover { background: #ffdf7a; }
-  button:active { transform: scale(0.96); }
-  .hint { font-size: 0.85rem; color: #7d87a3; }
+
+  /* Katana art: moon, slash */
+  .katana { --accent: #ff4d6d; --art: linear-gradient(180deg, #2a0f3d, #7a1f3d); }
+  .katana .moon { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: #ffe9b0; top: 22px; right: 40px; box-shadow: 0 0 40px #ffcf70; }
+  .katana .blade { position: absolute; width: 260px; height: 8px; left: 30px; top: 100px; background: linear-gradient(90deg, #555 0 18%, #e8f0ff 18%); border-radius: 4px; transform: rotate(-28deg); box-shadow: 0 0 18px #9fd3ff; }
+  .katana .hills { position: absolute; bottom: 0; left: 0; right: 0; height: 50px; background: #1a0820; clip-path: polygon(0 60%, 20% 20%, 40% 70%, 62% 10%, 80% 60%, 100% 30%, 100% 100%, 0 100%); }
+
+  /* Bonk Yard art: tumbling boxes */
+  .bonk { --accent: #4dd4ff; --art: linear-gradient(180deg, #0f3b5c, #1a6b5c); }
+  .bonk .box { position: absolute; background: #e8a33d; border: 4px solid #9a5e17; border-radius: 6px; }
+  .bonk .b1 { width: 70px; height: 70px; left: 40px; bottom: 30px; transform: rotate(-8deg); }
+  .bonk .b2 { width: 54px; height: 54px; left: 120px; bottom: 30px; transform: rotate(12deg); background: #d9543d; border-color: #8a2a1a; }
+  .bonk .b3 { width: 46px; height: 46px; left: 88px; bottom: 100px; transform: rotate(30deg); }
+  .bonk .ball { position: absolute; width: 50px; height: 50px; border-radius: 50%; right: 50px; top: 40px; background: radial-gradient(circle at 35% 35%, #fff, #8aa 70%); }
+  .bonk .ground { position: absolute; bottom: 0; left: 0; right: 0; height: 30px; background: #0c2a22; }
+
+  /* Coin Dash art: coins */
+  .coin { --accent: #ffcc33; --art: linear-gradient(180deg, #1e4fb8, #39a0e0); }
+  .coin .c { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3b0, #ffcc33 45%, #c98a12); border: 4px solid #a86e0a; }
+  .coin .c::after { content: "$"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 26px "Arial Black", sans-serif; color: #a86e0a; }
+  .coin .c1 { left: 40px; top: 90px; } .coin .c2 { left: 120px; top: 60px; } .coin .c3 { left: 200px; top: 30px; }
+  .coin .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 28px; background: #2f8f3a; border-top: 6px solid #5bd16a; }
+
+  footer { text-align: center; margin-top: 56px; color: var(--muted); font-size: .95rem; }
 </style>
 </head>
 <body>
-  <h1>🪙 <span>Andrew's</span> Coin Dash</h1>
-  <div id="hud">
-    <div>Score: <span class="val" id="score">0</span></div>
-    <div id="lives">Lives: <span class="val" id="livesVal">3</span></div>
-    <div>Best: <span class="val" id="best">0</span></div>
-  </div>
-  <div class="wrap">
-    <canvas id="game" width="480" height="560"></canvas>
-    <div id="overlay">
-      <h2>Catch the coins!</h2>
-      <p>Move <b>Andrew</b> with the <b>← →</b> arrow keys (or <b>A / D</b>, or your mouse). Grab gold coins, dodge the bombs 💣.</p>
-      <button id="startBtn">Start Game</button>
-      <div class="hint">Miss a coin and nothing happens — but a bomb costs a life.</div>
-    </div>
-  </div>
-  <div class="hint">Arrow keys / A·D / mouse to move &nbsp;·&nbsp; catch coins, avoid bombs &nbsp;·&nbsp; <b>P</b> to pause</div>
+  <header>
+    <h1>Andrew's Games</h1>
+    <p>Free games you can play right in your browser. Pick one and go!</p>
+  </header>
 
-<script>
-(() => {
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
+  <main class="grid">
+    <a class="card katana" href="/katana-andrew/">
+      <div class="art" aria-hidden="true"><div class="moon"></div><div class="blade"></div><div class="hills"></div></div>
+      <div class="body">
+        <h2>Katana Andrew</h2>
+        <p>Slice your way through 100 levels across 10 worlds with kung fu flips, a weapon shop and 9 characters to unlock.</p>
+        <span class="play">PLAY ▶</span>
+      </div>
+    </a>
 
-  const scoreEl = document.getElementById('score');
-  const livesEl = document.getElementById('livesVal');
-  const bestEl  = document.getElementById('best');
-  const overlay = document.getElementById('overlay');
-  const startBtn = document.getElementById('startBtn');
+    <a class="card bonk" href="/ragdoll-destruction/">
+      <div class="art" aria-hidden="true"><div class="ball"></div><div class="box b1"></div><div class="box b2"></div><div class="box b3"></div><div class="ground"></div></div>
+      <div class="body">
+        <h2>Bonk Yard</h2>
+        <p>A floppy, smashy ragdoll physics sandbox. Knock the dummies silly!</p>
+        <span class="play">PLAY ▶</span>
+      </div>
+    </a>
 
-  const NAME = 'Andrew';
-  const store = {
-    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
-  };
-  let best = Number(store.get('andrewCoinDashBest') || 0);
-  bestEl.textContent = best;
+    <a class="card coin" href="/coin-dash/">
+      <div class="art" aria-hidden="true"><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="floor"></div></div>
+      <div class="body">
+        <h2>Andrew's Coin Dash</h2>
+        <p>Run, jump and grab every coin you can.</p>
+        <span class="play">PLAY ▶</span>
+      </div>
+    </a>
+  </main>
 
-  // Player
-  const player = { w: 58, h: 56, x: W/2 - 29, y: H - 72, speed: 7 };
-  let left = false, right = false;
-
-  // Falling objects
-  let items = [];       // {x, y, r, vy, type: 'coin'|'bomb', rot}
-  let score = 0, lives = 3;
-  let spawnTimer = 0, spawnEvery = 48;
-  let running = false, paused = false, frame = 0;
-
-  function reset() {
-    items = [];
-    score = 0; lives = 3;
-    spawnTimer = 0; spawnEvery = 48; frame = 0;
-    paused = false;
-    player.x = W/2 - player.w/2;
-    scoreEl.textContent = score;
-    livesEl.textContent = lives;
-  }
-
-  function spawn() {
-    const r = 16;
-    const x = r + Math.random() * (W - 2*r);
-    const isBomb = Math.random() < 0.26;
-    items.push({
-      x, y: -r, r,
-      vy: 2.4 + Math.random() * 1.8 + frame * 0.0016,
-      type: isBomb ? 'bomb' : 'coin',
-      rot: 0
-    });
-  }
-
-  function drawPlayer() {
-    const { x, y, w, h } = player;
-    // body
-    ctx.fillStyle = '#4da3ff';
-    roundRect(x + 10, y + 18, w - 20, h - 18, 8);
-    ctx.fill();
-    // head
-    ctx.fillStyle = '#ffd9a8';
-    ctx.beginPath();
-    ctx.arc(x + w/2, y + 14, 13, 0, Math.PI*2);
-    ctx.fill();
-    // hair
-    ctx.fillStyle = '#5a3b22';
-    ctx.beginPath();
-    ctx.arc(x + w/2, y + 10, 13, Math.PI, 0);
-    ctx.fill();
-    // smile
-    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x + w/2, y + 16, 5, 0.15*Math.PI, 0.85*Math.PI);
-    ctx.stroke();
-    // arms (little basket catcher)
-    ctx.fillStyle = '#ffd34d';
-    roundRect(x, y + 20, w, 8, 4);
-    ctx.fill();
-    // name tag
-    ctx.fillStyle = '#e8ecf5';
-    ctx.font = 'bold 12px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(NAME, x + w/2, y + h + 2);
-  }
-
-  function drawItem(it) {
-    ctx.save();
-    ctx.translate(it.x, it.y);
-    if (it.type === 'coin') {
-      ctx.rotate(Math.sin(it.rot) * 0.3);
-      ctx.fillStyle = '#ffd34d';
-      ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#e6a700';
-      ctx.beginPath(); ctx.arc(0, 0, it.r*0.6, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#fff3cc';
-      ctx.font = 'bold 14px Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('$', 0, 1);
-    } else {
-      ctx.fillStyle = '#2b2b2b';
-      ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#888'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, -it.r); ctx.lineTo(4, -it.r-7); ctx.stroke();
-      ctx.fillStyle = '#ff8c42';
-      ctx.beginPath(); ctx.arc(5, -it.r-8, 3, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.restore();
-    ctx.textBaseline = 'alphabetic';
-  }
-
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x+r, y);
-    ctx.arcTo(x+w, y, x+w, y+h, r);
-    ctx.arcTo(x+w, y+h, x, y+h, r);
-    ctx.arcTo(x, y+h, x, y, r);
-    ctx.arcTo(x, y, x+w, y, r);
-    ctx.closePath();
-  }
-
-  function hit(it) {
-    // circle vs player rect (catch zone around the basket)
-    const cx = Math.max(player.x, Math.min(it.x, player.x + player.w));
-    const cy = Math.max(player.y + 16, Math.min(it.y, player.y + player.h));
-    const dx = it.x - cx, dy = it.y - cy;
-    return dx*dx + dy*dy <= it.r*it.r;
-  }
-
-  function gameOver() {
-    running = false;
-    if (score > best) {
-      best = score;
-      store.set('andrewCoinDashBest', String(best));
-      bestEl.textContent = best;
-    }
-    overlay.querySelector('h2').textContent = 'Game Over!';
-    overlay.querySelector('p').innerHTML =
-      `<b>${NAME}</b> collected <b>${score}</b> coins.` +
-      (score >= best && score > 0 ? ' 🏆 New best!' : '');
-    startBtn.textContent = 'Play Again';
-    overlay.classList.remove('hidden');
-  }
-
-  function update() {
-    frame++;
-    // move player
-    if (left)  player.x -= player.speed;
-    if (right) player.x += player.speed;
-    player.x = Math.max(0, Math.min(W - player.w, player.x));
-
-    // spawn
-    if (++spawnTimer >= spawnEvery) {
-      spawnTimer = 0;
-      spawn();
-      if (spawnEvery > 22) spawnEvery -= 0.4;
-    }
-
-    // move items
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      it.y += it.vy;
-      it.rot += 0.08;
-      if (hit(it)) {
-        if (it.type === 'coin') {
-          score++;
-          scoreEl.textContent = score;
-        } else {
-          lives--;
-          livesEl.textContent = lives;
-          flash();
-          if (lives <= 0) { items.splice(i, 1); gameOver(); return; }
-        }
-        items.splice(i, 1);
-        continue;
-      }
-      if (it.y - it.r > H) items.splice(i, 1);
-    }
-  }
-
-  let flashT = 0;
-  function flash() { flashT = 12; }
-
-  function render() {
-    ctx.clearRect(0, 0, W, H);
-    // ground line
-    ctx.strokeStyle = '#2b3a63'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, H - 14); ctx.lineTo(W, H - 14); ctx.stroke();
-    items.forEach(drawItem);
-    drawPlayer();
-    if (flashT > 0) {
-      ctx.fillStyle = `rgba(255,80,80,${flashT/30})`;
-      ctx.fillRect(0, 0, W, H);
-      flashT--;
-    }
-    if (paused) {
-      ctx.fillStyle = 'rgba(8,12,24,0.7)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#ffd34d';
-      ctx.font = 'bold 34px Segoe UI, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Paused', W/2, H/2 - 6);
-      ctx.fillStyle = '#aab4cc';
-      ctx.font = '15px Segoe UI, sans-serif';
-      ctx.fillText('Press P to resume', W/2, H/2 + 24);
-    }
-  }
-
-  function loop() {
-    if (!running) return;
-    if (!paused) {
-      update();
-      if (!running) { render(); return; }
-    }
-    render();
-    requestAnimationFrame(loop);
-  }
-
-  function togglePause() {
-    if (!running) return;
-    paused = !paused;
-  }
-
-  function start() {
-    reset();
-    overlay.classList.add('hidden');
-    running = true;
-    requestAnimationFrame(loop);
-  }
-
-  // Controls
-  startBtn.addEventListener('click', start);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') left = true;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') right = true;
-    if ((e.key === ' ' || e.key === 'Enter') && !running) start();
-    if (e.key === 'p' || e.key === 'P') togglePause();
-  });
-  document.addEventListener('keyup', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') left = false;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') right = false;
-  });
-  canvas.addEventListener('mousemove', (e) => {
-    if (!running) return;
-    const rect = canvas.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (W / rect.width);
-    player.x = Math.max(0, Math.min(W - player.w, mx - player.w/2));
-  });
-  // Touch support
-  canvas.addEventListener('touchmove', (e) => {
-    if (!running) return;
-    e.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const mx = (e.touches[0].clientX - rect.left) * (W / rect.width);
-    player.x = Math.max(0, Math.min(W - player.w, mx - player.w/2));
-  }, { passive: false });
-
-  // initial paint
-  render();
-})();
-</script>
+  <footer>Made by Andrew</footer>
 </body>
 </html>
