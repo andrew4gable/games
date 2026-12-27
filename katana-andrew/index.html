@@ -382,8 +382,10 @@ let shopTab='chars';
 const fmt=n=>n.toLocaleString('en-US');
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{shopTab=b.dataset.tab;renderShop()}));
 function shopList(){return shopTab==='chars'?{items:SKINS,own:save.chars,eq:save.char,set:id=>save.char=id}:{items:WEAPONS,own:save.owned,eq:save.eq,set:id=>save.eq=id}}
-// weapons unlock in order: each one needs the one before it
-function lockedBy(w){if(shopTab==='chars'||save.owned.includes(w.id))return null;const i=WEAPONS.indexOf(w);return i>0&&!save.owned.includes(WEAPONS[i-1].id)?WEAPONS[i-1]:null}
+// weapons and characters unlock in order: each one needs the one before it
+function lockedBy(w){const ch=shopTab==='chars',list=ch?SKINS:WEAPONS,own=ch?save.chars:save.owned;if(own.includes(w.id))return null;const i=list.indexOf(w);return i>0&&!own.includes(list[i-1].id)?list[i-1]:null}
+// keep only what was unlocked in order: stop at the first one that was skipped
+function inOrder(list,own){const out=[];for(const it of list){if(!own.includes(it.id)&&out.length)break;out.push(it.id)}return out}
 function renderShop(){
   $('shopCoins').textContent=fmt(save.coins);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===shopTab));
@@ -1456,6 +1458,9 @@ function start(d){
   if(!save.owned.includes(save.eq))save.eq='katana';
   save.chars=Array.isArray(save.chars)?save.chars.filter(id=>SKINS.some(s=>s.id===id)):[];
   if(!save.chars.includes('andrew'))save.chars.unshift('andrew');
+  {const ow=inOrder(WEAPONS,save.owned),cs=inOrder(SKINS,save.chars);
+   if(ow.length<save.owned.length||cs.length<save.chars.length){save.owned=ow;save.chars=cs;
+     if(!ow.includes(save.eq))save.eq=ow[ow.length-1];if(!cs.includes(save.char))save.char=cs[cs.length-1];persist()}}
   if(!save.chars.includes(save.char))save.char='andrew';
   try{window.claude?.hot?.snapshot?.(()=>({v:SAVE_V,level:save.level,coins:save.coins,best:save.best,owned:save.owned,eq:save.eq,chars:save.chars,char:save.char,bonusNext:save.bonusNext}))}catch(e){}
   updateMenu();reset(true);requestAnimationFrame(loop);
