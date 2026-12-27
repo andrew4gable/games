@@ -53,6 +53,7 @@ button.alt:hover{background:rgba(28,11,26,.8)}
 .item b{font-size:15px}
 .item small{font-size:13px;color:#ffd9b8;min-height:1.3em}
 .buy{width:100%;min-height:44px;border-radius:999px;border:0;background:var(--gold);color:var(--ink);font:800 15px Rubik,sans-serif;cursor:pointer;margin-top:auto}
+.item.locked canvas{opacity:.35;filter:grayscale(.8)}
 .buy.no{background:#5a3a56;color:#d9c0d4;cursor:not-allowed}
 .buy.own{background:var(--paper)}
 .buy:disabled{background:transparent;color:var(--gold);border:2px solid var(--gold);cursor:default}
@@ -381,16 +382,18 @@ let shopTab='chars';
 const fmt=n=>n.toLocaleString('en-US');
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{shopTab=b.dataset.tab;renderShop()}));
 function shopList(){return shopTab==='chars'?{items:SKINS,own:save.chars,eq:save.char,set:id=>save.char=id}:{items:WEAPONS,own:save.owned,eq:save.eq,set:id=>save.eq=id}}
+// weapons unlock in order: each one needs the one before it
+function lockedBy(w){if(shopTab==='chars'||save.owned.includes(w.id))return null;const i=WEAPONS.indexOf(w);return i>0&&!save.owned.includes(WEAPONS[i-1].id)?WEAPONS[i-1]:null}
 function renderShop(){
   $('shopCoins').textContent=fmt(save.coins);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===shopTab));
   const S=shopList(),ch=shopTab==='chars';
   $('grid').innerHTML=S.items.map(w=>{
-    const own=S.own.includes(w.id),eq=S.eq===w.id,can=save.coins>=w.price;
-    const label=eq?(ch?'Playing':'Equipped'):own?(ch?'Play as':'Equip'):can?`Buy for ${fmt(w.price)}`:`Need ${fmt(w.price)}`;
+    const own=S.own.includes(w.id),eq=S.eq===w.id,lk=lockedBy(w),can=!lk&&save.coins>=w.price;
+    const label=lk?`🔒 Unlock ${lk.name} first`:eq?(ch?'Playing':'Equipped'):own?(ch?'Play as':'Equip'):can?`Buy for ${fmt(w.price)}`:`Need ${fmt(w.price)}`;
     const abl=ch&&ABIL[w.id]?`<small style="color:#7af0ff">Q: ${ABIL[w.id].n}. ${ABIL[w.id].d}</small>`:'';
     const note=ch?w.note:w.reach?`+${w.reach} reach`:w.price?'Practice weapon':'Andrew’s first sword';
-    return `<div class="item${eq?' eq':''}"><canvas data-w="${w.id}" class="${ch?'tall':''}" width="300" height="${ch?170:90}"></canvas><b>${w.name}</b><small>${note}</small>${abl}<button class="buy${eq?'':own?' own':can?'':' no'}" data-id="${w.id}"${eq?' disabled':''}>${label}</button></div>`;
+    return `<div class="item${eq?' eq':''}${lk?' locked':''}"><canvas data-w="${w.id}" class="${ch?'tall':''}" width="300" height="${ch?170:90}"></canvas><b>${w.name}</b><small>${note}</small>${abl}<button class="buy${eq?'':own?' own':can?'':' no'}" data-id="${w.id}"${eq?' disabled':''}>${label}</button></div>`;
   }).join('');
 }
 $('grid').addEventListener('click',e=>{
@@ -398,7 +401,7 @@ $('grid').addEventListener('click',e=>{
   const S=shopList(),w=S.items.find(x=>x.id===b.dataset.id);if(!w)return;
   au();
   if(S.own.includes(w.id)){S.set(w.id);tn(700,900,.1,.12)}
-  else if(save.coins>=w.price){save.coins-=w.price;S.own.push(w.id);S.set(w.id);sfx.win()}
+  else if(!lockedBy(w)&&save.coins>=w.price){save.coins-=w.price;S.own.push(w.id);S.set(w.id);sfx.win()}
   else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tn(200,140,.15,.12,'square');return}
   persist();renderShop();
   A.mv=(A.mv+1)%MOVES.length;A.atk=A.dur;trail=[];
