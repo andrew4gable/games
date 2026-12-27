@@ -3170,7 +3170,7 @@ function hitThing(h, dir, fwd, upv, dmg, word, hpHit) {
     // 3 glove punches knock a dummy out (34 + 34 + 34 > 100)
     const hp = hpHit != null ? hpHit : glove ? 34 : dmg >= 2 ? 24 : dmg >= 1 ? 13 : 1.5;
     const L = Math.hypot(dir.x, dir.z) || 1;
-    hurt(d, hp, { part: t, knock: dmg >= 2, limbDmg: glove ? 13 : hp, dir: { x: dir.x / L, z: dir.z / L } });
+    hurt(d, hp, { part: t, knock: dmg >= 2, limbDmg: glove ? 13 : hpHit != null ? 9 : hp, dir: { x: dir.x / L, z: dir.z / L } });
     if (!d.standing) {
       for (const p of d.list) {
         if (p.limbGone) continue;
@@ -3743,13 +3743,13 @@ function updateExtraTools(dt) { updateTornados(dt); updateBubbles2(dt); updateBo
 function updateNewTools(dt) {
   updatePaint(dt);
   updateExtraTools(dt);
-  // foam darts fly fast and sting: about 15 darts knock a dummy out
+  // foam darts fly fast and sting: they hit really hard: 5 darts knock a dummy out
   for (let i = darts.length - 1; i >= 0; i--) {
     const dt0 = darts[i]; dt0.life -= dt; dt0.vel.y -= 9 * dt;
     const seg = dt0.vel.length() * dt, dir = dt0.vel.clone().normalize();
     const h = castFrom(dt0.mesh.position, dir, seg + 0.05);
     if (h || dt0.life <= 0) {
-      if (h) { hitThing(h, dir, 11, 2.5, 0.75, '', 7); burst(h.point, 0xff8c1a, 7, 3, 0.06); sfx('tap'); }
+      if (h) { hitThing(h, dir, 22, 5, 1.5, '', 20); burst(h.point, 0xff8c1a, 12, 4.5, 0.07); sfx('tap'); sfx('punch'); shake = Math.max(shake, 0.05); }
       scene.remove(dt0.mesh); darts.splice(i, 1); continue;
     }
     dt0.mesh.position.addScaledVector(dt0.vel, dt);
