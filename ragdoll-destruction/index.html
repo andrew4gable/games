@@ -1577,7 +1577,7 @@ const TOOLS = [
   { id: 'rocket', name: 'Rocket', cd: 0.9 },
   { id: 'grab', name: 'Grabber', cd: 0.15 },
   { id: 'ball', name: 'Ball Cannon', cd: 0.22 },
-  { id: 'foam', name: 'Foam Blaster', cd: 0.09, auto: true },
+  { id: 'foam', name: 'Foam Blaster', cd: 0.075, auto: true },
   { id: 'wind', name: 'Wind Blower', cd: 0, auto: true },
   { id: 'anvil', name: 'Anvil Drop', cd: 0.6 },
   { id: 'spring', name: 'Boing Spring', cd: 0.6 },
@@ -3158,7 +3158,7 @@ function fanDirs(yaws, pitches) {
 }
 
 /* ---------- hitting things ---------- */
-function hitThing(h, dir, fwd, upv, dmg, word) {
+function hitThing(h, dir, fwd, upv, dmg, word, hpHit) {
   const t = h.object.userData.thing;
   if (!t || t.kind === 'static' || t.removed) { burst(h.point, 0xffffff, 4, 3, 0.07); return false; }
   const imp = cv(dir.x * fwd, dir.y * fwd + upv, dir.z * fwd);
@@ -3168,7 +3168,7 @@ function hitThing(h, dir, fwd, upv, dmg, word) {
     // a bat whack hurts more than a punch; a foam dart barely tickles
     const glove = word === 'POW!';
     // 3 glove punches knock a dummy out (34 + 34 + 34 > 100)
-    const hp = glove ? 34 : dmg >= 2 ? 24 : dmg >= 1 ? 13 : 1.5;
+    const hp = hpHit != null ? hpHit : glove ? 34 : dmg >= 2 ? 24 : dmg >= 1 ? 13 : 1.5;
     const L = Math.hypot(dir.x, dir.z) || 1;
     hurt(d, hp, { part: t, knock: dmg >= 2, limbDmg: glove ? 13 : hp, dir: { x: dir.x / L, z: dir.z / L } });
     if (!d.standing) {
@@ -3264,7 +3264,7 @@ function useTool() {
     const m = new THREE.Mesh(dartGeo, dartMat);
     const tipM = new THREE.Mesh(dartTipGeo, dartTipMat); tipM.position.z = 0.09; m.add(tipM);
     m.position.copy(pos); scene.add(m);
-    darts.push({ mesh: m, vel: dir.multiplyScalar(45), life: 2.5 });
+    darts.push({ mesh: m, vel: dir.multiplyScalar(62), life: 2.5 });
   } else if (tool.id === 'paint') {
     firePaint();
   } else if (tool.id === 'tornado') {
@@ -3743,13 +3743,13 @@ function updateExtraTools(dt) { updateTornados(dt); updateBubbles2(dt); updateBo
 function updateNewTools(dt) {
   updatePaint(dt);
   updateExtraTools(dt);
-  // foam darts fly in an arc and give a soft push
+  // foam darts fly fast and sting: about 15 darts knock a dummy out
   for (let i = darts.length - 1; i >= 0; i--) {
-    const dt0 = darts[i]; dt0.life -= dt; dt0.vel.y -= 15 * dt;
+    const dt0 = darts[i]; dt0.life -= dt; dt0.vel.y -= 9 * dt;
     const seg = dt0.vel.length() * dt, dir = dt0.vel.clone().normalize();
     const h = castFrom(dt0.mesh.position, dir, seg + 0.05);
     if (h || dt0.life <= 0) {
-      if (h) { hitThing(h, dir, 5, 1, 0.35, ''); burst(h.point, 0xff8c1a, 4, 2, 0.05); sfx('tap'); }
+      if (h) { hitThing(h, dir, 11, 2.5, 0.75, '', 7); burst(h.point, 0xff8c1a, 7, 3, 0.06); sfx('tap'); }
       scene.remove(dt0.mesh); darts.splice(i, 1); continue;
     }
     dt0.mesh.position.addScaledVector(dt0.vel, dt);
